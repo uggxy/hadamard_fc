@@ -93,10 +93,9 @@ Build a single file (against the already-built dependencies):
 lake env lean HadamardFc/OpStability.lean
 ```
 
-Continuous integration (GitHub Actions) runs `lake build` on every push and pull request, then runs
-`HadamardFc/Main.lean` and **fails the build** if any headline theorem no longer compiles, regresses
-to a `sorry`, or picks up any axiom beyond the three standard ones; see
-[`.github/workflows/lean_action_ci.yml`](.github/workflows/lean_action_ci.yml).
+The build, the axiom audit (`#print axioms` on every headline theorem), and an independent
+`leanchecker` kernel replay can be reproduced from scratch; see [`VERIFY.md`](VERIFY.md) for the exact
+commands and expected output.
 
 ## Deviations from the paper
 

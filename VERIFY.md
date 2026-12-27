@@ -65,15 +65,5 @@ lake env leanchecker HadamardFc
 (The `--fresh` mode additionally re-elaborates all of Mathlib from source and takes hours; it
 re-validates Mathlib itself rather than this project, so it is not part of routine verification.)
 
-## 4. Continuous integration
-
-`.github/workflows/lean_action_ci.yml` runs, on every push and pull request:
-
-1. `lake build` (via `leanprover/lean-action`, with the Mathlib cache);
-2. the **axiom audit** of §2 — the job fails if any headline theorem regresses to a `sorry`
-   (`sorryAx`) or acquires any axiom beyond the three standard ones, or if fewer than ten reports
-   appear;
-3. the **kernel replay** of §3 (`lake env leanchecker HadamardFc`).
-
 See [`README.md`](README.md) for the paper→Lean map and [`PAPER_ISSUES.md`](PAPER_ISSUES.md) for the
 issues found in the published proof and how they are resolved here.
