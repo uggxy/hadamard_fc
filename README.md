@@ -145,3 +145,4 @@ each is recorded with its fix in [PAPER_ISSUES.md](PAPER_ISSUES.md). In brief:
 - [`PROGRESS.md`](PROGRESS.md) — a dated session-by-session log.
 - [`PAPER_ISSUES.md`](PAPER_ISSUES.md) — issues found in the paper and how we resolve them.
 - [`CONVENTIONS.md`](CONVENTIONS.md) — mathematical conventions and build commands.
+- [`VERIFY.md`](VERIFY.md) — how to independently reproduce the build, axiom audit, and kernel replay.

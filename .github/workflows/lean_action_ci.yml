@@ -17,6 +17,7 @@ jobs:
   build:
     name: Build (lake build)
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -52,3 +53,12 @@ jobs:
             exit 1
           fi
           echo "Axiom audit OK: $n headline theorems, each resting only on propext / Classical.choice / Quot.sound."
+
+      # Independent kernel replay. `leanchecker` (shipped with the Lean toolchain)
+      # re-checks the compiled `.olean` proof terms directly against the kernel,
+      # separately from the elaborator that produced them — the gold-standard,
+      # trust-minimizing confirmation that every declaration holds at the kernel
+      # level. It also re-verifies the imported Mathlib declarations in the closure,
+      # so it is the slow step (see VERIFY.md for the local runtime).
+      - name: Kernel replay (leanchecker)
+        run: lake env leanchecker HadamardFc
