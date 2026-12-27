@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# Only the latest run per branch/PR is kept; older in-progress runs are cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (lake build)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      # Installs the toolchain pinned in `lean-toolchain`, fetches the Mathlib
+      # build cache (`lake exe cache get`), then runs `lake build`.
+      - name: Build the project
+        uses: leanprover/lean-action@v1
+
+      # Restates every headline theorem and audits its axioms. Uses `lake env lean`
+      # (a single Lean invocation) rather than a `lake build` target, because Lake's
+      # build orchestrator can stack-overflow scheduling this file at the project's
+      # import depth — a tooling limitation, not a proof issue.
+      #
+      # The `lake env lean` call already fails CI on any compile error (renamed,
+      # removed or mistyped theorem, type error, unproven goal). The guard below
+      # additionally fails CI if any headline theorem regresses to a `sorry`
+      # (`sorryAx`) or picks up any axiom beyond the three standard ones — a plain
+      # `sorry` is only a warning, so it would otherwise leave the exit code at 0.
+      - name: Verify headline theorems and axiom audits
+        run: |
+          lake env lean HadamardFc/Main.lean 2>&1 | tee main_audit.txt
+          allowed='\[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\]'
+          bad=$(grep 'depends on axioms:' main_audit.txt | grep -Ev "depends on axioms: ${allowed}$" || true)
+          if [ -n "$bad" ]; then
+            echo "::error::Main.lean axiom audit: a headline theorem depends on an unexpected axiom (e.g. sorryAx):"
+            echo "$bad"
+            exit 1
+          fi
+          n=$(grep -c 'depends on axioms:' main_audit.txt || true)
+          if [ "$n" -lt 10 ]; then
+            echo "::error::Main.lean axiom audit: expected at least 10 axiom reports, found $n (a headline theorem is missing or did not print)."
+            exit 1
+          fi
+          echo "Axiom audit OK: $n headline theorems, each resting only on propext / Classical.choice / Quot.sound."
